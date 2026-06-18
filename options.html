@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Upwork Notifier — Settings</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    max-width: 560px;
+    margin: 36px auto;
+    padding: 0 20px 48px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    color: #1f2937;
+  }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  h1 { font-size: 20px; color: #14a800; }
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 28px 0 14px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+  }
+  label { display: block; font-weight: 500; margin-bottom: 5px; }
+  .hint { font-size: 12px; color: #6b7280; margin-top: 4px; line-height: 1.5; }
+  .field { margin-bottom: 16px; }
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus { border-color: #14a800; box-shadow: 0 0 0 2px rgba(20,168,0,0.1); }
+  .pwd-wrap { position: relative; }
+  .pwd-wrap input { padding-right: 56px; }
+  .pwd-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    color: #6b7280;
+    padding: 2px 6px;
+  }
+  .pwd-toggle:hover { color: #374151; }
+  .btn-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 20px;
+    background: #14a800;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .btn:hover { background: #0f8500; }
+  .btn:disabled { background: #9ca3af; cursor: default; }
+  .btn.ghost {
+    background: transparent;
+    color: #374151;
+    border: 1px solid #d1d5db;
+  }
+  .btn.ghost:hover { background: #f9fafb; }
+  .saved {
+    font-size: 12px;
+    color: #14a800;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .saved.show { opacity: 1; }
+  .info {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #166534;
+  }
+  .info a { color: #15803d; }
+  .note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #92400e;
+    margin-top: 10px;
+  }
+  .note a { color: #b45309; }
+  .radio-group { display: flex; gap: 20px; margin-top: 6px; }
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+    cursor: pointer;
+  }
+  .range-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .range-row span { color: #6b7280; }
+  .range-row input[type="number"] { width: 90px; }
+  .danger-row { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/icon48.png" width="28" height="28">
+  <h1>Upwork Notifier Settings</h1>
+</header>
+
+<div class="info">
+  The extension checks for new jobs every <strong>5–10 minutes</strong> (randomized) by switching
+  between feed tabs. Only jobs posted within that interval window are reported — no history stored.
+</div>
+
+<h2>Email Notifications</h2>
+
+<div class="info">
+  Uses <strong>EmailJS</strong> — free (200 emails/month), no passwords stored in the extension.
+  One-time setup (5 min):
+  <ol style="margin:8px 0 0 18px;line-height:1.8">
+    <li>Sign up free at <a href="https://www.emailjs.com/" target="_blank">emailjs.com</a></li>
+    <li>Email Services &rarr; Add New Service &rarr; <strong>Gmail</strong> &rarr; connect your account &rarr; copy the <strong>Service ID</strong></li>
+    <li>Email Templates &rarr; Create New Template. Set <em>To&nbsp;Email</em> field to <code>{{to_email}}</code>, <em>Subject</em> to <code>{{subject}}</code>, body to <code>{{message}}</code>. Save &rarr; copy the <strong>Template ID</strong></li>
+    <li>Account &rarr; General &rarr; copy your <strong>Public Key</strong></li>
+  </ol>
+</div>
+
+<div class="field" style="margin-top:14px">
+  <label for="serviceId">EmailJS Service ID</label>
+  <input type="text" id="serviceId" placeholder="service_xxxxxxx">
+</div>
+
+<div class="field">
+  <label for="templateId">EmailJS Template ID</label>
+  <input type="text" id="templateId" placeholder="template_xxxxxxx">
+</div>
+
+<div class="field">
+  <label for="publicKey">EmailJS Public Key</label>
+  <input type="text" id="publicKey" placeholder="xxxxxxxxxxxxxxxxxxxxxx">
+</div>
+
+<div class="field">
+  <label for="recipientEmail">Send notifications to</label>
+  <input type="email" id="recipientEmail" placeholder="recipient@example.com">
+</div>
+
+<div class="btn-row">
+  <button class="btn" id="saveEmail">Save</button>
+  <button class="btn ghost" id="testEmail">Test</button>
+  <span class="saved" id="savedEmail">Saved!</span>
+</div>
+
+<h2>Keyword Filters</h2>
+
+<div class="field">
+  <label for="include">Include keywords</label>
+  <input type="text" id="include" placeholder="react, typescript, python">
+  <div class="hint">Only notify about jobs containing at least one of these terms. Comma-separated. Leave empty to show all.</div>
+</div>
+
+<div class="field">
+  <label for="exclude">Exclude keywords</label>
+  <input type="text" id="exclude" placeholder="wordpress, shopify, php">
+  <div class="hint">Never notify about jobs containing any of these terms. Comma-separated.</div>
+</div>
+
+<h2>Budget Filters</h2>
+
+<div class="field">
+  <label>Job Type</label>
+  <div class="radio-group">
+    <label><input type="radio" name="jobType" value="both"> Both</label>
+    <label><input type="radio" name="jobType" value="fixed"> Fixed Price</label>
+    <label><input type="radio" name="jobType" value="hourly"> Hourly</label>
+  </div>
+</div>
+
+<div class="field" id="rateFields">
+  <label>Hourly Rate Range</label>
+  <div class="range-row">
+    <span>$</span>
+    <input type="number" id="minRate" placeholder="Min" min="0" step="1">
+    <span>–</span>
+    <span>$</span>
+    <input type="number" id="maxRate" placeholder="Max" min="0" step="1">
+    <span>/hr</span>
+  </div>
+  <div class="hint">Leave either field empty for no limit on that end.</div>
+</div>
+
+<div class="field">
+  <label for="minClientSpent">Min Client Total Spent ($)</label>
+  <input type="number" id="minClientSpent" placeholder="e.g. 1000" min="0" step="100">
+  <div class="hint">Only show jobs from clients who have spent at least this amount on Upwork. Leave empty for no requirement.</div>
+</div>
+
+<div class="btn-row">
+  <button class="btn" id="saveFilters">Save Filters</button>
+  <span class="saved" id="savedFilters">Saved!</span>
+</div>
+
+<h2>Data Management</h2>
+<div class="danger-row">
+  <button class="btn ghost" id="clearHistory">Clear history</button>
+</div>
+
+<script src="options.js"></script>
+</body>
+</html>
