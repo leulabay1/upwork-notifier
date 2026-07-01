@@ -24,7 +24,12 @@ async function triggerCheck() {
       chrome.tabs.reload(tabs[0].id);
     }
   } else {
-    chrome.tabs.create({ url: UPWORK_URL, active: false });
+    const windows = await chrome.windows.getAll({ windowTypes: ['normal'] });
+    if (windows.length > 0) {
+      chrome.tabs.create({ url: UPWORK_URL, active: false, windowId: windows[0].id });
+    } else {
+      chrome.windows.create({ url: UPWORK_URL, focused: false });
+    }
   }
 
   setupAlarm();
