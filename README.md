@@ -1,6 +1,8 @@
-# Upwork Job Notifier
+# Upwork Job Notifier (Firefox)
 
-A Chrome extension that polls your Upwork "Most Recent" feed every 5–10 minutes and alerts you to new job postings via browser notifications and optional email.
+A Firefox add-on that polls your Upwork "Most Recent" feed every 5–10 minutes and alerts you to new job postings via browser notifications and optional email.
+
+**Requires Firefox 128 or newer.**
 
 ## Features
 
@@ -13,11 +15,14 @@ A Chrome extension that polls your Upwork "Most Recent" feed every 5–10 minute
 
 ## Installation
 
+### Temporary (development)
+
 1. Clone or download this repository.
-2. Open Chrome and go to `chrome://extensions`.
-3. Enable **Developer mode** (toggle in the top-right corner).
-4. Click **Load unpacked** and select the project folder.
-5. The extension icon appears in your toolbar. Click it and then **Settings** to configure.
+2. Open Firefox and go to `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and select the `manifest.json` file inside the project folder.
+4. The extension icon appears in your toolbar. Click it and then **Settings** to configure.
+
+> Temporary add-ons are removed when Firefox restarts. For a persistent install, sign the add-on through [addons.mozilla.org](https://addons.mozilla.org/developers/) or use Firefox Developer Edition / Nightly with `xpinstall.signatures.required` set to `false` in `about:config`.
 
 ## Email Setup (optional)
 
@@ -80,4 +85,4 @@ Open **Settings** (click the extension icon → Settings link at the bottom).
 
 ## Privacy
 
-All data (filters, EmailJS credentials, last-check time) is stored locally in Chrome's `storage.sync` / `storage.local`. Nothing is sent to any server except the EmailJS API when you have email configured.
+All data (filters, EmailJS credentials, last-check time) is stored locally in Firefox's `storage.sync` / `storage.local`. Nothing is sent to any server except the EmailJS API when you have email configured.

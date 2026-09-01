@@ -3,10 +3,17 @@
   "name": "Upwork Job Notifier",
   "version": "1.0.0",
   "description": "Get notified about new Upwork jobs every 5 minutes.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "upwork-notifier@extension",
+      "strict_min_version": "128.0"
+    }
+  },
   "permissions": ["alarms", "notifications", "storage", "tabs", "scripting"],
   "host_permissions": ["https://www.upwork.com/*", "https://api.emailjs.com/*"],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
   },
   "content_scripts": [
     {
