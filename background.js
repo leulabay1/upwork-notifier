@@ -1,4 +1,16 @@
 const UPWORK_URL = 'https://www.upwork.com/nx/find-work/most-recent';
+// Some Upwork accounts use /nx/s/find-work/ instead of /nx/find-work/
+const UPWORK_S_URL = 'https://www.upwork.com/nx/s/find-work/most-recent';
+const FEED_TAB_PATTERNS = [
+  'https://www.upwork.com/nx/find-work/most-recent*',
+  'https://www.upwork.com/nx/find-work/saved-jobs*',
+  'https://www.upwork.com/nx/s/find-work/most-recent*',
+  'https://www.upwork.com/nx/s/find-work/saved-jobs*'
+];
+
+function feedUrlFor(url) {
+  return url.includes('/nx/s/') ? UPWORK_S_URL : UPWORK_URL;
+}
 
 function getRandomInterval() {
   return Math.floor(Math.random() * 6) + 5; // 5–10 inclusive
@@ -16,19 +28,25 @@ async function triggerCheck() {
   const { nextInterval = 7 } = await chrome.storage.local.get('nextInterval');
   await chrome.storage.local.set({ checkInterval: nextInterval });
 
-  const tabs = await chrome.tabs.query({ url: 'https://www.upwork.com/nx/find-work/most-recent*' });
+  const tabs = await chrome.tabs.query({ url: FEED_TAB_PATTERNS });
   if (tabs.length > 0) {
+    // Prefer a tab already on the feed over one on Saved Jobs
+    const tab = tabs.find(t => t.url.includes('/most-recent')) || tabs[0];
+    const feedUrl = feedUrlFor(tab.url);
+    await chrome.storage.local.set({ feedUrl });
     try {
-      await chrome.tabs.sendMessage(tabs[0].id, { action: 'triggerCheck' });
+      await chrome.tabs.sendMessage(tab.id, { action: 'triggerCheck' });
     } catch (_) {
-      chrome.tabs.reload(tabs[0].id);
+      if (tab.url.includes('/most-recent')) chrome.tabs.reload(tab.id);
+      else chrome.tabs.update(tab.id, { url: feedUrl });
     }
   } else {
+    const { feedUrl = UPWORK_URL } = await chrome.storage.local.get('feedUrl');
     const windows = await chrome.windows.getAll({ windowTypes: ['normal'] });
     if (windows.length > 0) {
-      chrome.tabs.create({ url: UPWORK_URL, active: false, windowId: windows[0].id });
+      chrome.tabs.create({ url: feedUrl, active: false, windowId: windows[0].id });
     } else {
-      chrome.windows.create({ url: UPWORK_URL, focused: false });
+      chrome.windows.create({ url: feedUrl, focused: false });
     }
   }
 
@@ -45,6 +63,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg.action === 'newJobs') {
+    if (sender.url) chrome.storage.local.set({ feedUrl: feedUrlFor(sender.url) });
     handleNewJobs(msg.jobs).then(() => sendResponse({ ok: true }));
     return true;
   }

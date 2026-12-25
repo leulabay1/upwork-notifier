@@ -1,9 +1,10 @@
 async function render() {
   const root = document.getElementById('root');
-  const data = await chrome.storage.local.get(['lastCheck', 'lastNewCount', 'recentJobs', 'nextInterval']);
-  const { lastCheck, lastNewCount = 0, recentJobs = [], nextInterval } = data;
+  const data = await chrome.storage.local.get(['lastCheck', 'lastNewCount', 'recentJobs', 'nextInterval', 'feedUrl']);
+  const { lastCheck, lastNewCount = 0, recentJobs = [], nextInterval, feedUrl } = data;
 
   chrome.action.setBadgeText({ text: '' });
+  if (feedUrl) document.getElementById('feedLink').href = feedUrl;
 
   const lastCheckStr = lastCheck ? new Date(lastCheck).toLocaleTimeString() : 'Never';
 

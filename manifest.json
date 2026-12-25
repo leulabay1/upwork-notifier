@@ -17,13 +17,23 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.upwork.com/nx/find-work/most-recent*"],
+      "matches": [
+        "https://www.upwork.com/nx/find-work/most-recent*",
+        "https://www.upwork.com/nx/find-work/saved-jobs*",
+        "https://www.upwork.com/nx/s/find-work/most-recent*",
+        "https://www.upwork.com/nx/s/find-work/saved-jobs*"
+      ],
       "js": ["content-main.js"],
       "world": "MAIN",
       "run_at": "document_start"
     },
     {
-      "matches": ["https://www.upwork.com/nx/find-work/most-recent*"],
+      "matches": [
+        "https://www.upwork.com/nx/find-work/most-recent*",
+        "https://www.upwork.com/nx/find-work/saved-jobs*",
+        "https://www.upwork.com/nx/s/find-work/most-recent*",
+        "https://www.upwork.com/nx/s/find-work/saved-jobs*"
+      ],
       "js": ["content.js"],
       "world": "ISOLATED",
       "run_at": "document_start"

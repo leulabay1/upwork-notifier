@@ -1,5 +1,7 @@
 (function () {
   const TARGET = 'mostRecentRecommendationsFeed';
+  // Used by the newer /nx/s/ pages: /api/graphql/v1?alias=gql-query-mostrecentrecommendationsfeed
+  const TARGET_ALIAS = 'gql-query-mostrecentrecommendationsfeed';
   console.log('[Upwork Notifier] content-main.js loaded');
 
   // ── XHR interception ──────────────────────────────────────────────────────
@@ -14,7 +16,8 @@
       return origOpen(method, url, ...rest);
     };
     xhr.addEventListener('load', function () {
-      if (_url.includes(TARGET)) {
+      const url = String(_url);
+      if (url.includes(TARGET) || url.includes(TARGET_ALIAS)) {
         try {
           const data = JSON.parse(xhr.responseText);
           const jobs = data?.data?.mostRecentRecommendationsFeed?.results;
@@ -130,8 +133,8 @@
   window.addEventListener('message', (event) => {
     if (event.source !== window || !event.data?.__upworkTrigger) return;
 
-    const savedTab = document.querySelector('[data-test="tab-saved-jobs"]');
-    const mostRecentTab = document.querySelector('[data-test="tab-most-recent"]');
+    const savedTab = document.querySelector('[data-test="tab-saved-jobs"], [data-ev-tab="saved-jobs"]');
+    const mostRecentTab = document.querySelector('[data-test="tab-most-recent"], [data-ev-tab="most-recent"]');
 
     if (!savedTab || !mostRecentTab) {
       console.log('[Upwork Notifier] Tab buttons not found on page');

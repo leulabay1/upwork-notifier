@@ -55,7 +55,7 @@ Open **Settings** (click the extension icon → Settings link at the bottom).
 ## How It Works
 
 1. On install (and after each check), the service worker schedules an alarm 5–10 minutes out.
-2. When the alarm fires, the background script looks for an open tab at `upwork.com/nx/find-work/most-recent`. If one exists it sends a message to the content script to scrape the feed; otherwise it opens the tab silently in the background.
+2. When the alarm fires, the background script looks for an open tab at `upwork.com/nx/find-work/most-recent` or `saved-jobs` (including the `/nx/s/find-work/` variant some accounts use). If one exists it sends a message to the content script to scrape the feed; otherwise it opens the tab silently in the background.
 3. The content script intercepts Upwork's internal GraphQL feed response and forwards the job list to the background.
 4. The background filters jobs to only those posted since the last check, applies your keyword/budget filters, and fires a browser notification + email if any pass.
 5. The popup badge shows the count of matching jobs from the most recent check.
