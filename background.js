@@ -217,7 +217,9 @@ function applyFilters(jobs, filters) {
   if (filters.jobType && filters.jobType !== 'both') {
     const isHourly = j => {
       const { min, max } = hourlyRange(j);
-      return min > 0 || max > 0;
+      if (min > 0 || max > 0) return true;
+      // Hourly jobs without a listed rate have type 2, a 0/0 rate and no fixed price
+      return j.type === 2 && !(toNumber(j.amount?.amount) > 0);
     };
     if (filters.jobType === 'hourly') result = result.filter(isHourly);
     if (filters.jobType === 'fixed') result = result.filter(j => !isHourly(j));
@@ -229,7 +231,7 @@ function applyFilters(jobs, filters) {
       result = result.filter(j => {
         const range = hourlyRange(j);
         const rate = range.max || range.min;
-        return rate == null || rate >= min;
+        return !rate || rate >= min; // 0 means no rate listed
       });
     }
   }
@@ -240,7 +242,7 @@ function applyFilters(jobs, filters) {
       result = result.filter(j => {
         const range = hourlyRange(j);
         const rate = range.min || range.max;
-        return rate == null || rate <= max;
+        return !rate || rate <= max;
       });
     }
   }
