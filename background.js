@@ -137,6 +137,17 @@ async function handleNewJobs(jobs) {
   }
 }
 
+// Upwork sends money either as a plain number (30) or, on newer pages,
+// as an object ({ source: "30.0", parsedValue: 30 }).
+function toNumber(value) {
+  if (value && typeof value === 'object') return value.parsedValue ?? parseFloat(value.source);
+  return value;
+}
+
+function hourlyRange(job) {
+  return { min: toNumber(job.hourlyBudget?.min), max: toNumber(job.hourlyBudget?.max) };
+}
+
 function applyFilters(jobs, filters) {
   let result = jobs;
 
@@ -161,7 +172,10 @@ function applyFilters(jobs, filters) {
   }
 
   if (filters.jobType && filters.jobType !== 'both') {
-    const isHourly = j => !!(j.hourlyBudget?.min > 0 || j.hourlyBudget?.max > 0);
+    const isHourly = j => {
+      const { min, max } = hourlyRange(j);
+      return min > 0 || max > 0;
+    };
     if (filters.jobType === 'hourly') result = result.filter(isHourly);
     if (filters.jobType === 'fixed') result = result.filter(j => !isHourly(j));
   }
@@ -170,7 +184,8 @@ function applyFilters(jobs, filters) {
     const min = parseFloat(filters.minRate);
     if (!isNaN(min)) {
       result = result.filter(j => {
-        const rate = j.hourlyBudget?.max || j.hourlyBudget?.min;
+        const range = hourlyRange(j);
+        const rate = range.max || range.min;
         return rate == null || rate >= min;
       });
     }
@@ -180,7 +195,8 @@ function applyFilters(jobs, filters) {
     const max = parseFloat(filters.maxRate);
     if (!isNaN(max)) {
       result = result.filter(j => {
-        const rate = j.hourlyBudget?.min || j.hourlyBudget?.max;
+        const range = hourlyRange(j);
+        const rate = range.min || range.max;
         return rate == null || rate <= max;
       });
     }
@@ -232,13 +248,14 @@ async function sendEmail(emailConfig, jobs) {
 }
 
 function formatBudget(job) {
-  if (job.hourlyBudget?.min > 0 || job.hourlyBudget?.max > 0) {
-    const { min, max } = job.hourlyBudget;
+  const { min, max } = hourlyRange(job);
+  if (min > 0 || max > 0) {
     if (min && max) return `$${min}–$${max}/hr`;
     if (max) return `Up to $${max}/hr`;
     if (min) return `From $${min}/hr`;
   }
-  if (job.amount?.amount > 0) return `$${job.amount.amount}`;
+  const fixed = toNumber(job.amount?.amount);
+  if (fixed > 0) return `$${fixed}`;
   return '';
 }
 
