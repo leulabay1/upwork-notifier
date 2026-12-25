@@ -9,7 +9,16 @@
       "strict_min_version": "128.0"
     }
   },
-  "permissions": ["alarms", "notifications", "storage", "tabs", "scripting"],
+  "permissions": [
+    "alarms",
+    "notifications",
+    "storage",
+    "tabs",
+    "scripting",
+    "webRequest",
+    "webRequestBlocking",
+    "webRequestFilterResponse"
+  ],
   "host_permissions": ["https://www.upwork.com/*", "https://api.emailjs.com/*"],
   "background": {
     "service_worker": "background.js",

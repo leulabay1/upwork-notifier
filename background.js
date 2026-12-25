@@ -7,6 +7,8 @@ const FEED_TAB_PATTERNS = [
   'https://www.upwork.com/nx/s/find-work/most-recent*',
   'https://www.upwork.com/nx/s/find-work/saved-jobs*'
 ];
+// Upwork's request for the Most Recent feed
+const FEED_REQUEST_PATTERN = 'https://www.upwork.com/api/graphql/v1?alias=gql-query-mostrecentrecommendationsfeed*';
 
 function feedUrlFor(url) {
   return url.includes('/nx/s/') ? UPWORK_S_URL : UPWORK_URL;
@@ -87,7 +89,48 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
+// Read the feed response in the browser itself, because the page hooks in
+// content-main.js miss it on newer pages. The page still gets it unchanged.
+chrome.webRequest.onBeforeRequest.addListener((details) => {
+  const filter = chrome.webRequest.filterResponseData(details.requestId);
+  const decoder = new TextDecoder('utf-8');
+  let text = '';
+
+  filter.ondata = (event) => {
+    filter.write(event.data);
+    text += decoder.decode(event.data, { stream: true });
+  };
+  filter.onstop = () => {
+    filter.close();
+    text += decoder.decode();
+    let jobs;
+    try {
+      jobs = JSON.parse(text)?.data?.mostRecentRecommendationsFeed?.results;
+    } catch (_) {} // e.g. a 403 page
+    if (!Array.isArray(jobs) || jobs.length === 0) {
+      console.log('[Upwork Notifier] Feed response had no jobs, ignored');
+      return;
+    }
+    console.log(`[Upwork Notifier] Read ${jobs.length} job(s) from feed response`);
+    handleNewJobs(jobs).catch(e => console.error('[Upwork Notifier] Error handling jobs:', e));
+  };
+  filter.onerror = () => console.error('[Upwork Notifier] Could not read feed response:', filter.error);
+}, { urls: [FEED_REQUEST_PATTERN] }, ['blocking']);
+
+// The same response can arrive from both the page hooks and the listener above
+let lastCapture = { key: '', time: 0 };
+
+function isRepeatCapture(jobs) {
+  const key = jobs.map(j => j.uid || j.ciphertext).join();
+  const now = Date.now();
+  const repeat = key === lastCapture.key && now - lastCapture.time < 5000;
+  if (!repeat) lastCapture = { key, time: now };
+  return repeat;
+}
+
 async function handleNewJobs(jobs) {
+  if (isRepeatCapture(jobs)) return;
+
   const { lastCheck: prevCheck } = await chrome.storage.local.get('lastCheck');
   const { filters = {}, emailConfig = {} } = await chrome.storage.sync.get(['filters', 'emailConfig']);
 
